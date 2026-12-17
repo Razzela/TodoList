@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/task_card.dart';
 import 'add_page.dart';
+import 'settings_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -53,6 +54,18 @@ class _HomePageState extends State<HomePage> {
           'Мои задачи',
           style: TextStyle(fontSize: 28, color: Colors.black),
         ),
+        //иконка настроек
+        actions: [
+          IconButton(
+            icon: Icon(Icons.settings_outlined, color: Colors.black),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SettingsPage()),
+              );
+            },
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: Colors.grey),
