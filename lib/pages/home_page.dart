@@ -1,46 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubit/home_cubit.dart';
+import '../cubit/home_state.dart';
 import '../widgets/task_card.dart';
 import 'add_page.dart';
 import 'settings_page.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  // список задач
-  List<String> tasks = [];
-
-  // список галочек, один элемент на каждую задачу
-  List<bool> doneList = [];
-
+class HomePage extends StatelessWidget {
   // дата для карточки
   String getDate() {
     DateTime now = DateTime.now();
     String day = now.day.toString().padLeft(2, '0');
     String month = now.month.toString().padLeft(2, '0');
-    String year = (now.year % 100).toString();
+    String year = (now.year % 100).toString().padLeft(2, '0');
     return '$day.$month.$year';
-  }
-
-  // эту функцию мы отдадим на экран добавления
-  // она добавляет новую задачу в начало списка
-  void addTask(String newTask) {
-    setState(() {
-      tasks.insert(0, newTask);
-      doneList.insert(0, false);
-    });
-  }
-
-  // открываем экран добавления и передаем ему функцию addTask
-  void openAddPage() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => AddPage(onSave: addTask)),
-    );
   }
 
   @override
@@ -54,7 +28,6 @@ class _HomePageState extends State<HomePage> {
           'Мои задачи',
           style: TextStyle(fontSize: 28, color: Colors.black),
         ),
-        //иконка настроек
         actions: [
           IconButton(
             icon: Icon(Icons.settings_outlined, color: Colors.black),
@@ -76,34 +49,44 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           children: [
             Expanded(
-              child: tasks.isEmpty
-                  ? Center(
+              // BlocBuilder перерисовывает список при изменении состояния
+              child: BlocBuilder<HomeCubit, HomeState>(
+                builder: (context, state) {
+                  if (state.tasks.isEmpty) {
+                    return Center(
                       child: Text(
-                        'Задач пока нет',
+                        'На сегодня нет задач',
                         style: TextStyle(fontSize: 20, color: Colors.grey),
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: tasks.length,
-                      itemBuilder: (context, index) {
-                        return TaskCard(
-                          title: tasks[index],
-                          date: getDate(),
-                          isDone: doneList[index],
-                          onTap: () {
-                            setState(() {
-                              doneList[index] = !doneList[index];
-                            });
-                          },
-                        );
-                      },
-                    ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: state.tasks.length,
+                    itemBuilder: (context, index) {
+                      return TaskCard(
+                        title: state.tasks[index],
+                        date: getDate(),
+                        isDone: state.doneList[index],
+                        onTap: () {
+                          context.read<HomeCubit>().toggleTask(index);
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
             SizedBox(
               width: double.infinity,
               height: 56,
               child: ElevatedButton.icon(
-                onPressed: openAddPage,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => AddPage()),
+                  );
+                },
                 icon: Icon(Icons.add, color: Colors.white),
                 label: Text(
                   'Добавить задачу',
